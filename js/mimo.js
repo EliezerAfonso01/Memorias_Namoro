@@ -3,6 +3,7 @@ window.Suzana = window.Suzana || {};
 window.Suzana.Mimo = (function() {
   var TYPING_SPEED = 40; // ms per char
   var activeTyping = null;
+  var typewriterCallId = 0;
 
   function getElements(themeId) {
     var section = document.getElementById('section-' + themeId);
@@ -25,6 +26,8 @@ window.Suzana.Mimo = (function() {
       if (cb) cb();
     }
 
+    var callId = ++typewriterCallId;
+
     bubbleEl.textContent = '';
     bubbleEl.classList.add('typing');
     var i = 0;
@@ -35,17 +38,19 @@ window.Suzana.Mimo = (function() {
       } else {
         clearInterval(interval);
         bubbleEl.classList.remove('typing');
-        activeTyping = null;
-        if (onComplete) onComplete();
+        if (activeTyping && activeTyping.callId === callId) {
+          activeTyping = null;
+          if (onComplete) onComplete();
+        }
       }
     }, TYPING_SPEED);
 
-    var typingObj = { interval: interval, bubble: bubbleEl, fullText: text, onComplete: onComplete };
+    var typingObj = { interval: interval, bubble: bubbleEl, fullText: text, onComplete: onComplete, callId: callId };
     activeTyping = typingObj;
 
     // Click to skip
     bubbleEl.onclick = function() {
-      if (activeTyping === typingObj) {
+      if (activeTyping && activeTyping.callId === callId) {
         clearInterval(interval);
         bubbleEl.textContent = text;
         bubbleEl.classList.remove('typing');
@@ -61,7 +66,7 @@ window.Suzana.Mimo = (function() {
 
     // Set emoji
     var theme = window.Suzana.THEMES.find(function(t) { return t.id === themeId; });
-    if (theme) {
+    if (theme && els.emoji) {
       els.emoji.textContent = theme.emoji;
     }
 
@@ -97,7 +102,9 @@ window.Suzana.Mimo = (function() {
     if (!els) return;
     if (activeTyping) {
       clearInterval(activeTyping.interval);
+      var cb = activeTyping.onComplete;
       activeTyping = null;
+      if (cb) cb();
     }
     els.bubble.style.display = 'none';
     els.buttons.innerHTML = '';
