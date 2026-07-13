@@ -85,7 +85,7 @@ window.Suzana = window.Suzana || {};
   }
   function unlockScroll() {
     if (scrollLocked) {
-      S.getWrapper().style.overflowY = '';
+      S.getWrapper().style.overflowY = 'scroll';
       scrollLocked = false;
     }
   }
@@ -127,6 +127,7 @@ window.Suzana = window.Suzana || {};
   function onPhotoFullyRevealed(themeId) {
     if (STATE.currentStage !== 4) return;
     STATE.currentStage = 5;
+    lockScroll();
 
     var theme = getCurrentTheme();
     M.show(themeId, [theme.likedQuestion], 'center', function(btnContainer) {
@@ -318,14 +319,15 @@ window.Suzana = window.Suzana || {};
       STATE.currentStage = 0;
       STATE.noCount = 0;
 
+      unlockScroll();
       S.scrollToSection(STATE.currentTheme, 'instant');
+      lockScroll();
 
       setTimeout(function() {
         tunnelOverlay.classList.remove('expand');
         tunnelOverlay.classList.add('contract');
         setTimeout(function() {
           tunnelOverlay.classList.remove('contract');
-          unlockScroll();
         }, 400);
       }, 300);
     }, 400);
@@ -342,14 +344,15 @@ window.Suzana = window.Suzana || {};
     tunnelOverlay.classList.add('expand');
 
     setTimeout(function() {
+      unlockScroll();
       S.scrollToSection(T.length, 'instant');
+      lockScroll();
 
       setTimeout(function() {
         tunnelOverlay.classList.remove('expand');
         tunnelOverlay.classList.add('contract');
         setTimeout(function() {
           tunnelOverlay.classList.remove('contract');
-          unlockScroll();
         }, 400);
       }, 300);
     }, 400);
@@ -369,6 +372,7 @@ window.Suzana = window.Suzana || {};
 
   // ---- Bootstrap: initialize and start first section ----
   initAllSections();
+  lockScroll();
 
   var initialIdx = S.getCurrentSectionIndex();
   if (initialIdx < T.length) {

@@ -18,8 +18,7 @@ body {
 }
 
 .wrapper {
-  scroll-snap-type: y proximity;
-  overflow-y: scroll;
+  overflow-y: hidden;
   height: 100vh;
   position: relative;
 }
@@ -27,7 +26,6 @@ body {
 /* Section base */
 .theme-section {
   min-height: 100vh;
-  scroll-snap-align: start;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -312,7 +310,6 @@ body {
 /* Final section */
 .final-section {
   min-height: 100vh;
-  scroll-snap-align: start;
   display: flex;
   justify-content: center;
   align-items: center;
