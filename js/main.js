@@ -284,6 +284,30 @@ window.Suzana = window.Suzana || {};
     }, 800);
   }
 
+  // ---- Tunnel transition ----
+  var tunnelOverlay = document.getElementById('tunnel-overlay');
+
+  function startTunnel(fromThemeId) {
+    if (!tunnelOverlay) return;
+    tunnelOverlay.classList.add('expand');
+
+    setTimeout(function() {
+      STATE.currentTheme++;
+      STATE.currentStage = 0;
+      STATE.noCount = 0;
+
+      S.scrollToSection(STATE.currentTheme);
+
+      setTimeout(function() {
+        tunnelOverlay.classList.remove('expand');
+        tunnelOverlay.classList.add('contract');
+        setTimeout(function() {
+          tunnelOverlay.classList.remove('contract');
+        }, 400);
+      }, 300);
+    }, 400);
+  }
+
   // Make functions available externally
   window.Suzana.showCamera = showCamera;
   window.Suzana.onPhotoFullyRevealed = onPhotoFullyRevealed;
@@ -291,6 +315,7 @@ window.Suzana = window.Suzana || {};
   window.Suzana.onPhotoAccepted = onPhotoAccepted;
   window.Suzana.onPhotoRefused = onPhotoRefused;
   window.Suzana.setupPhotoReveal = setupPhotoReveal;
+  window.Suzana.startTunnel = startTunnel;
   window.Suzana.initAllSections = initAllSections;
   window.Suzana.STATE = STATE;
 })();
