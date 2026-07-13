@@ -398,3 +398,10 @@ body {
 .hidden {
   display: none !important;
 }
+
+body.camera-active {
+  overflow: hidden;
+}
+.wrapper.scroll-locked {
+  overflow-y: hidden;
+}

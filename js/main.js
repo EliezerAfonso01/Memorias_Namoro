@@ -75,6 +75,21 @@ window.Suzana = window.Suzana || {};
     }
   }
 
+  // ---- Scroll lock utility ----
+  var scrollLocked = false;
+  function lockScroll() {
+    if (!scrollLocked) {
+      S.getWrapper().style.overflowY = 'hidden';
+      scrollLocked = true;
+    }
+  }
+  function unlockScroll() {
+    if (scrollLocked) {
+      S.getWrapper().style.overflowY = 'visible';
+      scrollLocked = false;
+    }
+  }
+
   // ---- Photo reveal via scroll ----
   function setupPhotoReveal(themeId) {
     var section = document.getElementById('section-' + themeId);
@@ -264,6 +279,7 @@ window.Suzana = window.Suzana || {};
   var cameraOverlay = document.getElementById('camera-overlay');
 
   function showCamera(themeId) {
+    lockScroll();
     if (!cameraOverlay) return;
     cameraOverlay.classList.add('active');
     cameraOverlay.classList.remove('dissolve');
@@ -277,6 +293,7 @@ window.Suzana = window.Suzana || {};
         // Start photo reveal
         setTimeout(function() {
           cameraOverlay.classList.remove('active');
+          unlockScroll();
           STATE.currentStage = 4;
           setupPhotoReveal(themeId);
         }, 500);
@@ -288,6 +305,7 @@ window.Suzana = window.Suzana || {};
   var tunnelOverlay = document.getElementById('tunnel-overlay');
 
   function startTunnel(fromThemeId) {
+    lockScroll();
     if (!tunnelOverlay) return;
     tunnelOverlay.classList.add('expand');
 
@@ -303,6 +321,7 @@ window.Suzana = window.Suzana || {};
         tunnelOverlay.classList.add('contract');
         setTimeout(function() {
           tunnelOverlay.classList.remove('contract');
+          unlockScroll();
         }, 400);
       }, 300);
     }, 400);
@@ -314,6 +333,7 @@ window.Suzana = window.Suzana || {};
   }
 
   function startTunnelToFinal() {
+    lockScroll();
     if (!tunnelOverlay) return;
     tunnelOverlay.classList.add('expand');
 
@@ -325,6 +345,7 @@ window.Suzana = window.Suzana || {};
         tunnelOverlay.classList.add('contract');
         setTimeout(function() {
           tunnelOverlay.classList.remove('contract');
+          unlockScroll();
         }, 400);
       }, 300);
     }, 400);
