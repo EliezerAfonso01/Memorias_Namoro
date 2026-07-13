@@ -36,11 +36,11 @@ window.Suzana.Scroll = (function() {
     return (scrollY - revealStart) / (revealEnd - revealStart);
   }
 
-  function scrollToSection(index) {
+  function scrollToSection(index, behavior) {
     if (index >= 0 && index < sections.length) {
       wrapper.scrollTo({
         top: sections[index].offsetTop,
-        behavior: 'smooth'
+        behavior: behavior || 'smooth'
       });
     }
   }

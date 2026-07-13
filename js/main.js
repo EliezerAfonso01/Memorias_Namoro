@@ -85,7 +85,7 @@ window.Suzana = window.Suzana || {};
   }
   function unlockScroll() {
     if (scrollLocked) {
-      S.getWrapper().style.overflowY = 'visible';
+      S.getWrapper().style.overflowY = '';
       scrollLocked = false;
     }
   }
@@ -105,21 +105,23 @@ window.Suzana = window.Suzana || {};
     function onScroll() {
       var progress = S.getSectionProgress(section);
       if (STATE.currentStage === 4) { // Only during revelation stage
-        var opacity = Math.min(progress * 2, 1); // Faster reveal, 50% scroll = full
-        var blur = 12 * (1 - Math.min(progress * 2, 1));
+        var opacity = Math.min(progress / 0.8, 1);
+        var blur = 12 * (1 - Math.min(progress / 0.8, 1));
         photo.style.opacity = opacity;
         photo.style.filter = 'blur(' + blur + 'px)';
 
-        if (progress >= 0.5 && !photo.classList.contains('revealed')) {
+        if (progress >= 0.8 && !photo.classList.contains('revealed')) {
           photo.classList.add('revealed');
           onPhotoFullyRevealed(themeId);
         }
       }
     }
 
+    if (window.Suzana._revealScrollHandler) {
+      S.getWrapper().removeEventListener('scroll', window.Suzana._revealScrollHandler);
+    }
+    window.Suzana._revealScrollHandler = onScroll;
     S.getWrapper().addEventListener('scroll', onScroll);
-    // Store cleanup reference for later
-    photo._revealHandler = onScroll;
   }
 
   function onPhotoFullyRevealed(themeId) {
@@ -210,7 +212,7 @@ window.Suzana = window.Suzana || {};
     var themeId = getThemeId(newIndex);
     var theme = T[newIndex];
 
-    M.show(themeId, [theme.story, theme.spoiler], 'center', function(btnContainer) {
+    M.show(themeId, [theme.story, theme.spoiler, theme.photoQuestion], 'center', function(btnContainer) {
       STATE.currentStage = 1;
       var yesBtn = document.createElement('button');
       yesBtn.textContent = 'Sim! 📸';
@@ -316,7 +318,7 @@ window.Suzana = window.Suzana || {};
       STATE.currentStage = 0;
       STATE.noCount = 0;
 
-      S.scrollToSection(STATE.currentTheme);
+      S.scrollToSection(STATE.currentTheme, 'instant');
 
       setTimeout(function() {
         tunnelOverlay.classList.remove('expand');
@@ -340,7 +342,7 @@ window.Suzana = window.Suzana || {};
     tunnelOverlay.classList.add('expand');
 
     setTimeout(function() {
-      S.scrollToSection(T.length);
+      S.scrollToSection(T.length, 'instant');
 
       setTimeout(function() {
         tunnelOverlay.classList.remove('expand');
@@ -378,7 +380,7 @@ window.Suzana = window.Suzana || {};
     var themeId = getThemeId(initialIdx);
     var theme = T[initialIdx];
 
-    M.show(themeId, [theme.story, theme.spoiler], 'center', function(btnContainer) {
+    M.show(themeId, [theme.story, theme.spoiler, theme.photoQuestion], 'center', function(btnContainer) {
       STATE.currentStage = 1;
       var yesBtn = document.createElement('button');
       yesBtn.textContent = 'Sim! 📸';
