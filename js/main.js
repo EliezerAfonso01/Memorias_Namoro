@@ -180,9 +180,91 @@ window.Suzana = window.Suzana || {};
     }
   }
 
+  // ---- Section entry: start dialogue ----
+  S.onSectionChange(function(newIndex) {
+    // Ignore final section index (5)
+    if (newIndex >= T.length) return;
+
+    // Only trigger on first visit
+    if (STATE.themeVisited[newIndex]) return;
+    STATE.themeVisited[newIndex] = true;
+    STATE.currentTheme = newIndex;
+    STATE.currentStage = 0;
+    STATE.noCount = 0;
+
+    var themeId = getThemeId(newIndex);
+    var theme = T[newIndex];
+
+    M.show(themeId, [theme.story, theme.spoiler], 'center', function(btnContainer) {
+      STATE.currentStage = 1;
+      var yesBtn = document.createElement('button');
+      yesBtn.textContent = 'Sim! 📸';
+      yesBtn.className = 'mimo-btn yes';
+      yesBtn.onclick = function() { onPhotoAccepted(themeId); };
+
+      var noBtn = document.createElement('button');
+      noBtn.textContent = 'Não...';
+      noBtn.className = 'mimo-btn no';
+      noBtn.onclick = function() { onPhotoRefused(themeId); };
+
+      btnContainer.appendChild(yesBtn);
+      btnContainer.appendChild(noBtn);
+    });
+  });
+
+  // ---- Photo accepted: show camera ----
+  function onPhotoAccepted(themeId) {
+    STATE.currentStage = 3;
+    M.hide(themeId);
+    M.positionMimo(themeId, 'distant');
+    showCamera(themeId);
+  }
+
+  // ---- Photo refused: insist with humor ----
+  function onPhotoRefused(themeId) {
+    STATE.currentStage = 2;
+    STATE.noCount++;
+
+    var noMessages = [
+      ['Ah, Suzana... eu disse que não podias recusar!', 'O dono do passeio foi muito claro sobre isso.'],
+      ['A sério? Outra vez não?', 'Vá lá, só uma fotografia! Prometo que é bonita.'],
+      ['Ok, ok... mas olha, não tenho escolha. O patrão é exigente!', 'Vamos tirar a foto? Por favorzinho? 🥺']
+    ];
+
+    var idx = Math.min(STATE.noCount - 1, noMessages.length - 1);
+    var isForced = STATE.noCount >= noMessages.length;
+
+    if (isForced) {
+      M.show(themeId, ['Pronto, já percebi que és teimosa. Mas sabes que mais? O amor também é teimoso. Vamos!'], 'center', function(btnContainer) {
+        var yesBtn = document.createElement('button');
+        yesBtn.textContent = 'Está bem, está bem... 📸';
+        yesBtn.className = 'mimo-btn yes';
+        yesBtn.onclick = function() { onPhotoAccepted(themeId); };
+        btnContainer.appendChild(yesBtn);
+      });
+    } else {
+      M.show(themeId, noMessages[idx], 'center', function(btnContainer) {
+        var yesBtn = document.createElement('button');
+        yesBtn.textContent = 'Sim! 📸';
+        yesBtn.className = 'mimo-btn yes';
+        yesBtn.onclick = function() { onPhotoAccepted(themeId); };
+
+        var noBtn = document.createElement('button');
+        noBtn.textContent = idx < 2 ? 'Não...' : 'Ai, ok...';
+        noBtn.className = 'mimo-btn no';
+        noBtn.onclick = function() { onPhotoRefused(themeId); };
+
+        btnContainer.appendChild(yesBtn);
+        btnContainer.appendChild(noBtn);
+      });
+    }
+  }
+
   // Make functions available externally
   window.Suzana.onPhotoFullyRevealed = onPhotoFullyRevealed;
   window.Suzana.onPostPhotoResponse = onPostPhotoResponse;
+  window.Suzana.onPhotoAccepted = onPhotoAccepted;
+  window.Suzana.onPhotoRefused = onPhotoRefused;
   window.Suzana.setupPhotoReveal = setupPhotoReveal;
   window.Suzana.initAllSections = initAllSections;
   window.Suzana.STATE = STATE;
