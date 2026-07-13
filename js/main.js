@@ -260,7 +260,32 @@ window.Suzana = window.Suzana || {};
     }
   }
 
+  // ---- Camera overlay ----
+  var cameraOverlay = document.getElementById('camera-overlay');
+
+  function showCamera(themeId) {
+    if (!cameraOverlay) return;
+    cameraOverlay.classList.add('active');
+    cameraOverlay.classList.remove('dissolve');
+
+    // Flash after 800ms (give time to see the lens)
+    setTimeout(function() {
+      cameraOverlay.classList.add('flash');
+      setTimeout(function() {
+        cameraOverlay.classList.remove('flash');
+        cameraOverlay.classList.add('dissolve');
+        // Start photo reveal
+        setTimeout(function() {
+          cameraOverlay.classList.remove('active');
+          STATE.currentStage = 4;
+          setupPhotoReveal(themeId);
+        }, 500);
+      }, 300);
+    }, 800);
+  }
+
   // Make functions available externally
+  window.Suzana.showCamera = showCamera;
   window.Suzana.onPhotoFullyRevealed = onPhotoFullyRevealed;
   window.Suzana.onPostPhotoResponse = onPostPhotoResponse;
   window.Suzana.onPhotoAccepted = onPhotoAccepted;
