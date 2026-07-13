@@ -4,7 +4,8 @@ window.Suzana = window.Suzana || {};
   var STATE = {
     currentTheme: 0,        // 0-4 (index into THEMES)
     currentStage: 0,        // 0: inicio, 1: convite, 2: recusa, 3: camara, 4: revelacao, 5: pos-foto, 6: transicao, 7: fim
-    noCount: 0,             // how many times she said "no" in this theme
+    noCount: 0,             // how many times she said "no" globally (for message continuity)
+    noCountTheme: 0,        // per-theme refusal counter (max 3, then force advance)
     themeVisited: [false, false, false, false, false]
   };
 
@@ -241,7 +242,7 @@ window.Suzana = window.Suzana || {};
     STATE.themeVisited[newIndex] = true;
     STATE.currentTheme = newIndex;
     STATE.currentStage = 0;
-    STATE.noCount = 0;
+    STATE.noCountTheme = 0;
 
     var themeId = getThemeId(newIndex);
     var theme = T[newIndex];
@@ -275,17 +276,26 @@ window.Suzana = window.Suzana || {};
   function onPhotoRefused(themeId) {
     STATE.currentStage = 2;
     STATE.noCount++;
+    STATE.noCountTheme++;
 
     var noMessages = [
       ['Ah, Suzana... eu disse que não podias recusar!', 'O dono do passeio foi muito claro sobre isso.'],
       ['A sério? Outra vez não?', 'Vá lá, só uma fotografia! Prometo que é bonita.'],
-      ['Ok, ok... mas olha, não tenho escolha. O patrão é exigente!', 'Vamos tirar a foto? Por favorzinho? 🥺']
+      ['Ok, ok... mas olha, não tenho escolha. O patrão é exigente!', 'Vamos tirar a foto? Por favorzinho? 🥺'],
+      ['Lembras-te da última vez? Disseste que não e a foto ficou linda!', 'Desta vez vai ser ainda melhor, confia em mim.'],
+      ['Já vamos em ' + STATE.noCount + ' nãos, Suzana... isso é um recorde!', 'Mas eu tenho paciência infinita. Vamos lá?'],
+      ['Tu não desistes de dizer não, e eu não desisto de ti.', 'É assim que funciona o amor. Foto? 💛'],
+      ['Sabes, cada não teu só me faz gostar ainda mais de ti.', 'És única, Suzana. Vamos capturar este momento?'],
+      ['Ok, ok... Mas olha, o dono do passeio está a olhar para mim.', 'Ele disse que se não tirares a foto, eu fico de castigo! 🥺'],
+      ['Bem, acho que já percebeste que eu não vou desistir.', 'Então que tal um sim para alegrar o Mimo?'],
+      ['Já perdemos a conta aos nãos, mas eu continuo aqui.', 'O amor é persistente. Sempre. 📸']
     ];
 
     var idx = Math.min(STATE.noCount - 1, noMessages.length - 1);
-    var isForced = STATE.noCount >= noMessages.length;
+    var isForced = STATE.noCountTheme >= 3;
 
     if (isForced) {
+      STATE.noCountTheme = 0;
       M.show(themeId, ['Pronto, já percebi que és teimosa. Mas sabes que mais? O amor também é teimoso. Vamos!'], 'center', function(btnContainer) {
         var yesBtn = document.createElement('button');
         yesBtn.textContent = 'Está bem, está bem... 📸';
@@ -301,7 +311,7 @@ window.Suzana = window.Suzana || {};
         yesBtn.onclick = function() { onPhotoAccepted(themeId); };
 
         var noBtn = document.createElement('button');
-        noBtn.textContent = idx < 2 ? 'Não...' : 'Ai, ok...';
+        noBtn.textContent = 'Não...';
         noBtn.className = 'mimo-btn no';
         noBtn.onclick = function() { onPhotoRefused(themeId); };
 
@@ -349,7 +359,7 @@ window.Suzana = window.Suzana || {};
     setTimeout(function() {
       STATE.currentTheme++;
       STATE.currentStage = 0;
-      STATE.noCount = 0;
+      STATE.noCountTheme = 0;
 
       unlockScroll();
       S.scrollToSection(STATE.currentTheme, 'instant');
@@ -412,6 +422,7 @@ window.Suzana = window.Suzana || {};
     STATE.currentTheme = initialIdx;
     STATE.currentStage = 0;
     STATE.noCount = 0;
+    STATE.noCountTheme = 0;
 
     var themeId = getThemeId(initialIdx);
     var theme = T[initialIdx];

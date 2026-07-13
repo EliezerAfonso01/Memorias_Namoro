@@ -81,17 +81,21 @@ window.Suzana.Mimo = (function() {
 
     // Play messages in sequence
     var msgIndex = 0;
+    var PAUSE_AFTER_MSG = 800; // ms to wait after typewriter completes
+
     function playNext() {
       if (msgIndex < messages.length) {
         typewrite(messages[msgIndex], els.bubble, function() {
           msgIndex++;
-          playNext();
+          setTimeout(playNext, PAUSE_AFTER_MSG);
         });
       } else {
-        // All messages done — show buttons if callback provided
-        if (buttonCallback) {
-          buttonCallback(els.buttons);
-        }
+        // All messages done — show buttons after a short pause
+        setTimeout(function() {
+          if (buttonCallback) {
+            buttonCallback(els.buttons);
+          }
+        }, 400);
       }
     }
     playNext();
