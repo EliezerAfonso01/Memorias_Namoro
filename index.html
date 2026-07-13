@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para a Suzana</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="wrapper" id="wrapper">
+    <!-- Sections injected by JS or hardcoded? We hardcode structure, JS populates content -->
+    <section class="theme-section" data-theme="mel" id="section-mel">
+      <div class="section-bg"></div>
+      <div class="section-content">
+        <div class="mimo-container" id="mimo-mel">
+          <span class="mimo-emoji">🐝</span>
+          <div class="mimo-bubble"></div>
+          <div class="mimo-buttons"></div>
+        </div>
+        <div class="reveal-area" id="reveal-mel">
+          <div class="reveal-photo-wrapper">
+            <img class="reveal-photo" id="photo-mel" src="" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="theme-section" data-theme="floresta" id="section-floresta">
+      <div class="section-bg"></div>
+      <div class="section-content">
+        <div class="mimo-container" id="mimo-floresta">
+          <span class="mimo-emoji">🌿</span>
+          <div class="mimo-bubble"></div>
+          <div class="mimo-buttons"></div>
+        </div>
+        <div class="reveal-area" id="reveal-floresta">
+          <div class="reveal-photo-wrapper">
+            <img class="reveal-photo" id="photo-floresta" src="" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="theme-section" data-theme="camomila" id="section-camomila">
+      <div class="section-bg"></div>
+      <div class="section-content">
+        <div class="mimo-container" id="mimo-camomila">
+          <span class="mimo-emoji">🌼</span>
+          <div class="mimo-bubble"></div>
+          <div class="mimo-buttons"></div>
+        </div>
+        <div class="reveal-area" id="reveal-camomila">
+          <div class="reveal-photo-wrapper">
+            <img class="reveal-photo" id="photo-camomila" src="" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="theme-section" data-theme="algodao" id="section-algodao">
+      <div class="section-bg"></div>
+      <div class="section-content">
+        <div class="mimo-container" id="mimo-algodao">
+          <span class="mimo-emoji">☁️</span>
+          <div class="mimo-bubble"></div>
+          <div class="mimo-buttons"></div>
+        </div>
+        <div class="reveal-area" id="reveal-algodao">
+          <div class="reveal-photo-wrapper">
+            <img class="reveal-photo" id="photo-algodao" src="" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="theme-section" data-theme="fotografia" id="section-fotografia">
+      <div class="section-bg"></div>
+      <div class="section-content">
+        <div class="mimo-container" id="mimo-fotografia">
+          <span class="mimo-emoji">📷</span>
+          <div class="mimo-bubble"></div>
+          <div class="mimo-buttons"></div>
+        </div>
+        <div class="reveal-area" id="reveal-fotografia">
+          <div class="reveal-photo-wrapper">
+            <img class="reveal-photo" id="photo-fotografia" src="" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final message screen (after last theme) -->
+    <section class="final-section" id="final-section">
+      <div class="final-bg"></div>
+      <div class="final-content">
+        <h1 class="final-title"></h1>
+        <p class="final-message"></p>
+        <span class="final-heart">💛</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Camera overlay (hidden by default) -->
+  <div class="camera-overlay" id="camera-overlay">
+    <div class="camera-lens"></div>
+    <div class="camera-flash"></div>
+  </div>
+
+  <!-- Tunnel overlay (hidden by default) -->
+  <div class="tunnel-overlay" id="tunnel-overlay"></div>
+
+  <script src="js/themes.js"></script>
+  <script src="js/scroll.js"></script>
+  <script src="js/mimo.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
