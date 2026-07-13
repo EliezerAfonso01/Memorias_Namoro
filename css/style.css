@@ -396,6 +396,82 @@ body {
   display: none !important;
 }
 
+/* Photo modal */
+.photo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.photo-modal.active {
+  display: flex;
+}
+
+.photo-modal-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+}
+
+.photo-modal-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 90%;
+  max-width: 420px;
+}
+
+.photo-modal-img {
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  opacity: 0;
+  filter: blur(12px);
+  transition: opacity 1.5s ease, filter 1.5s ease;
+  cursor: pointer;
+}
+
+.photo-modal-img.shaking {
+  animation: shakePhoto 0.6s ease-in-out 4;
+}
+
+.photo-modal-img.revealed {
+  opacity: 1;
+  filter: blur(0);
+}
+
+@keyframes shakePhoto {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  10% { transform: rotate(-3deg) translateX(-5px); }
+  20% { transform: rotate(3deg) translateX(5px); }
+  30% { transform: rotate(-3deg) translateX(-5px); }
+  40% { transform: rotate(3deg) translateX(5px); }
+  50% { transform: rotate(-2deg) translateX(-3px); }
+  60% { transform: rotate(2deg) translateX(3px); }
+  70% { transform: rotate(-2deg) translateX(-3px); }
+  80% { transform: rotate(2deg) translateX(3px); }
+  90% { transform: rotate(0deg) translateX(0); }
+}
+
+.photo-modal-hint {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.6);
+  animation: fadeHintIn 0.5s ease 3s forwards;
+  opacity: 0;
+}
+
+@keyframes fadeHintIn {
+  to { opacity: 1; }
+}
+
 body.camera-active {
   overflow: hidden;
 }

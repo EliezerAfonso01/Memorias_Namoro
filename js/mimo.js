@@ -81,7 +81,7 @@ window.Suzana.Mimo = (function() {
 
     // Play messages in sequence
     var msgIndex = 0;
-    var PAUSE_AFTER_MSG = 800; // ms to wait after typewriter completes
+    var PAUSE_AFTER_MSG = 3000; // ms to wait after typewriter completes
 
     function playNext() {
       if (msgIndex < messages.length) {

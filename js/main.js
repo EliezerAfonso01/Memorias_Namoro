@@ -91,73 +91,50 @@ window.Suzana = window.Suzana || {};
     }
   }
 
-  // ---- Photo reveal via drag/swipe ----
-  function setupPhotoReveal(themeId) {
-    var section = document.getElementById('section-' + themeId);
-    if (!section) return;
+  // ---- Photo reveal via modal ----
+  var photoModal = document.getElementById('photo-modal');
+  var photoModalImg = document.getElementById('photo-modal-img');
 
-    var photo = section.querySelector('.reveal-photo');
-    var revealArea = section.querySelector('.reveal-area');
-    if (!photo || !revealArea) return;
+  function showPhotoModal(themeId) {
+    if (!photoModal || !photoModalImg) return;
 
-    revealArea.classList.add('active');
+    var theme = getCurrentTheme();
+    photoModalImg.src = theme.image;
+    photoModalImg.classList.remove('revealed', 'shaking');
+    photoModal.classList.add('active');
 
-    var progress = 0;
-    var totalDistance = 300; // pixels of drag/swipe to fully reveal
+    // Trigger shake after a short delay
+    setTimeout(function() {
+      photoModalImg.classList.add('shaking');
 
-    photo.style.opacity = 0;
-    photo.style.filter = 'blur(12px)';
+      // After shake animation (4 shakes × 0.6s = 2.4s), reveal the photo
+      setTimeout(function() {
+        photoModalImg.classList.remove('shaking');
+        photoModalImg.classList.add('revealed');
+      }, 2400);
+    }, 400);
+  }
 
-    function updateReveal() {
-      if (STATE.currentStage !== 4) return;
-      var t = Math.min(progress / totalDistance, 1);
-      var opacity = t;
-      var blur = 12 * (1 - t);
-      photo.style.opacity = opacity;
-      photo.style.filter = 'blur(' + blur + 'px)';
+  function hidePhotoModal() {
+    if (!photoModal) return;
+    photoModal.classList.remove('active');
+  }
 
-      if (t >= 1 && !photo.classList.contains('revealed')) {
-        photo.style.opacity = '';
-        photo.style.filter = '';
-        photo.classList.add('revealed');
-        cleanup();
-        onPhotoFullyRevealed(themeId);
+  photoModalImg.addEventListener('click', function() {
+    if (STATE.currentStage === 4) {
+      hidePhotoModal();
+      onPhotoFullyRevealed(getThemeId(STATE.currentTheme));
+    }
+  });
+
+  photoModal.addEventListener('click', function(e) {
+    if (e.target === photoModal) {
+      if (STATE.currentStage === 4) {
+        hidePhotoModal();
+        onPhotoFullyRevealed(getThemeId(STATE.currentTheme));
       }
     }
-
-    function onWheel(e) {
-      if (STATE.currentStage !== 4) return;
-      e.preventDefault();
-      progress += Math.abs(e.deltaY);
-      updateReveal();
-    }
-
-    var touchStartY = 0;
-    function onTouchStart(e) {
-      if (STATE.currentStage !== 4) return;
-      touchStartY = e.touches[0].clientY;
-    }
-    function onTouchMove(e) {
-      if (STATE.currentStage !== 4) return;
-      e.preventDefault();
-      var dy = Math.abs(touchStartY - e.touches[0].clientY);
-      progress += dy;
-      touchStartY = e.touches[0].clientY;
-      updateReveal();
-    }
-
-    function cleanup() {
-      revealArea.removeEventListener('wheel', onWheel, { passive: false });
-      revealArea.removeEventListener('touchstart', onTouchStart);
-      revealArea.removeEventListener('touchmove', onTouchMove);
-    }
-
-    revealArea.addEventListener('wheel', onWheel, { passive: false });
-    revealArea.addEventListener('touchstart', onTouchStart, { passive: true });
-    revealArea.addEventListener('touchmove', onTouchMove, { passive: false });
-
-    window.Suzana._revealCleanup = cleanup;
-  }
+  });
 
   function onPhotoFullyRevealed(themeId) {
     if (STATE.currentStage !== 4) return;
@@ -342,7 +319,7 @@ window.Suzana = window.Suzana || {};
           cameraOverlay.classList.remove('active');
           document.body.classList.remove('camera-active');
           STATE.currentStage = 4;
-          setupPhotoReveal(themeId);
+          showPhotoModal(themeId);
         }, 500);
       }, 300);
     }, 800);
@@ -406,7 +383,7 @@ window.Suzana = window.Suzana || {};
   window.Suzana.onPostPhotoResponse = onPostPhotoResponse;
   window.Suzana.onPhotoAccepted = onPhotoAccepted;
   window.Suzana.onPhotoRefused = onPhotoRefused;
-  window.Suzana.setupPhotoReveal = setupPhotoReveal;
+  window.Suzana.setupPhotoReveal = showPhotoModal;
   window.Suzana.startTunnel = startTunnel;
   window.Suzana.showFinalMessage = showFinalMessage;
   window.Suzana.initAllSections = initAllSections;
