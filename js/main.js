@@ -308,6 +308,28 @@ window.Suzana = window.Suzana || {};
     }, 400);
   }
 
+  // ---- Final message ----
+  function showFinalMessage() {
+    startTunnelToFinal();
+  }
+
+  function startTunnelToFinal() {
+    if (!tunnelOverlay) return;
+    tunnelOverlay.classList.add('expand');
+
+    setTimeout(function() {
+      S.scrollToSection(T.length);
+
+      setTimeout(function() {
+        tunnelOverlay.classList.remove('expand');
+        tunnelOverlay.classList.add('contract');
+        setTimeout(function() {
+          tunnelOverlay.classList.remove('contract');
+        }, 400);
+      }, 300);
+    }, 400);
+  }
+
   // Make functions available externally
   window.Suzana.showCamera = showCamera;
   window.Suzana.onPhotoFullyRevealed = onPhotoFullyRevealed;
@@ -316,6 +338,37 @@ window.Suzana = window.Suzana || {};
   window.Suzana.onPhotoRefused = onPhotoRefused;
   window.Suzana.setupPhotoReveal = setupPhotoReveal;
   window.Suzana.startTunnel = startTunnel;
+  window.Suzana.showFinalMessage = showFinalMessage;
   window.Suzana.initAllSections = initAllSections;
   window.Suzana.STATE = STATE;
+
+  // ---- Bootstrap: initialize and start first section ----
+  initAllSections();
+
+  var initialIdx = S.getCurrentSectionIndex();
+  if (initialIdx < T.length) {
+    STATE.themeVisited[initialIdx] = true;
+    STATE.currentTheme = initialIdx;
+    STATE.currentStage = 0;
+    STATE.noCount = 0;
+
+    var themeId = getThemeId(initialIdx);
+    var theme = T[initialIdx];
+
+    M.show(themeId, [theme.story, theme.spoiler], 'center', function(btnContainer) {
+      STATE.currentStage = 1;
+      var yesBtn = document.createElement('button');
+      yesBtn.textContent = 'Sim! 📸';
+      yesBtn.className = 'mimo-btn yes';
+      yesBtn.onclick = function() { onPhotoAccepted(themeId); };
+
+      var noBtn = document.createElement('button');
+      noBtn.textContent = 'Não...';
+      noBtn.className = 'mimo-btn no';
+      noBtn.onclick = function() { onPhotoRefused(themeId); };
+
+      btnContainer.appendChild(yesBtn);
+      btnContainer.appendChild(noBtn);
+    });
+  }
 })();
