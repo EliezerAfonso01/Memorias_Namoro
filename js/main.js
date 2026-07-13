@@ -1,0 +1,189 @@
+window.Suzana = window.Suzana || {};
+
+(function() {
+  var STATE = {
+    currentTheme: 0,        // 0-4 (index into THEMES)
+    currentStage: 0,        // 0: inicio, 1: convite, 2: recusa, 3: camara, 4: revelacao, 5: pos-foto, 6: transicao, 7: fim
+    noCount: 0,             // how many times she said "no" in this theme
+    themeVisited: [false, false, false, false, false]
+  };
+
+  var S = window.Suzana.Scroll;
+  var M = window.Suzana.Mimo;
+  var T = window.Suzana.THEMES;
+
+  function getThemeId(index) {
+    return T[index].id;
+  }
+
+  function getCurrentTheme() {
+    return T[STATE.currentTheme];
+  }
+
+  // ---- Initialize all sections ----
+  function initAllSections() {
+    for (var i = 0; i < T.length; i++) {
+      var theme = T[i];
+      var section = document.getElementById('section-' + theme.id);
+      if (!section) continue;
+
+      // Apply background
+      var bg = section.querySelector('.section-bg');
+      if (bg) {
+        bg.style.background = theme.colors.bg;
+      }
+
+      // Set photo src
+      var photo = section.querySelector('.reveal-photo');
+      if (photo) {
+        photo.src = theme.image;
+      }
+
+      // Apply bubble colors
+      var mimoSection = document.getElementById('section-' + theme.id);
+      if (mimoSection) {
+        mimoSection.style.color = theme.colors.text;
+        var bubble = mimoSection.querySelector('.mimo-bubble');
+        if (bubble) {
+          bubble.style.background = theme.colors.bubble;
+          bubble.style.color = theme.colors.bubbleText;
+        }
+        // Bubble arrow color
+        var styleId = 'bubble-arrow-' + theme.id;
+        if (!document.getElementById(styleId)) {
+          var style = document.createElement('style');
+          style.id = styleId;
+          style.textContent =
+            '#section-' + theme.id + ' .mimo-bubble::after { border-bottom-color: ' + theme.colors.bubble + '; }';
+          document.head.appendChild(style);
+        }
+      }
+    }
+
+    // Apply final section
+    var finalBg = document.querySelector('.final-bg');
+    if (finalBg) {
+      finalBg.style.background = 'linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%)';
+    }
+    var finalMsg = document.querySelector('.final-message');
+    if (finalMsg) {
+      finalMsg.textContent = T[T.length - 1].finalMessage;
+    }
+    var finalTitle = document.querySelector('.final-title');
+    if (finalTitle) {
+      finalTitle.textContent = 'Para Sempre, Suzana';
+    }
+  }
+
+  // ---- Photo reveal via scroll ----
+  function setupPhotoReveal(themeId) {
+    var section = document.getElementById('section-' + themeId);
+    if (!section) return;
+
+    var photo = section.querySelector('.reveal-photo');
+    var revealArea = section.querySelector('.reveal-area');
+    if (!photo || !revealArea) return;
+
+    // Make reveal area visible
+    revealArea.classList.add('active');
+
+    function onScroll() {
+      var progress = S.getSectionProgress(section);
+      if (STATE.currentStage === 4) { // Only during revelation stage
+        var opacity = Math.min(progress * 2, 1); // Faster reveal, 50% scroll = full
+        var blur = 12 * (1 - Math.min(progress * 2, 1));
+        photo.style.opacity = opacity;
+        photo.style.filter = 'blur(' + blur + 'px)';
+
+        if (progress >= 0.5 && !photo.classList.contains('revealed')) {
+          photo.classList.add('revealed');
+          onPhotoFullyRevealed(themeId);
+        }
+      }
+    }
+
+    S.getWrapper().addEventListener('scroll', onScroll);
+    // Store cleanup reference for later
+    photo._revealHandler = onScroll;
+  }
+
+  function onPhotoFullyRevealed(themeId) {
+    if (STATE.currentStage !== 4) return;
+    STATE.currentStage = 5;
+
+    var theme = getCurrentTheme();
+    M.show(themeId, [theme.likedQuestion], 'center', function(btnContainer) {
+      var yesBtn = document.createElement('button');
+      yesBtn.textContent = 'Adorei! ❤️';
+      yesBtn.className = 'mimo-btn yes';
+      yesBtn.onclick = function() { onPostPhotoResponse(themeId, true); };
+
+      var noBtn = document.createElement('button');
+      noBtn.textContent = 'Mais ou menos...';
+      noBtn.className = 'mimo-btn no';
+      noBtn.onclick = function() { onPostPhotoResponse(themeId, false); };
+
+      btnContainer.appendChild(yesBtn);
+      btnContainer.appendChild(noBtn);
+    });
+  }
+
+  function onPostPhotoResponse(themeId, liked) {
+    STATE.currentStage = 6;
+    M.hide(themeId);
+
+    var theme = getCurrentTheme();
+    var isLast = STATE.currentTheme >= T.length - 1;
+
+    if (liked) {
+      var msgs = ['Fico tão feliz que tenhas gostado, Suzana!'];
+      if (!isLast) {
+        msgs.push('Vamos continuar a nossa viagem? O próximo destino é especial...');
+      } else {
+        msgs.push('Esta foi a nossa última paragem... prepara-te para algo muito especial.');
+      }
+      M.show(themeId, msgs, 'center', function(btnContainer) {
+        var nextBtn = document.createElement('button');
+        nextBtn.textContent = isLast ? 'Estou pronta...' : 'Vamos! ✨';
+        nextBtn.className = 'mimo-btn yes';
+        nextBtn.onclick = function() {
+          M.hide(themeId);
+          if (isLast) {
+            showFinalMessage();
+          } else {
+            startTunnel(themeId);
+          }
+        };
+        btnContainer.appendChild(nextBtn);
+      });
+    } else {
+      var msgs = ['Oh... entendo. Nem todos os momentos são perfeitos.', 'Mas sabes que mais? O próximo vai ser ainda melhor!'];
+      if (!isLast) {
+        msgs.push('Confia em mim — o próximo tema vai surpreender-te.');
+      } else {
+        msgs.push('Mesmo assim, guardo algo especial para ti.');
+      }
+      M.show(themeId, msgs, 'center', function(btnContainer) {
+        var nextBtn = document.createElement('button');
+        nextBtn.textContent = isLast ? 'Vamos lá então...' : 'Ok, vamos! 🌟';
+        nextBtn.className = 'mimo-btn yes';
+        nextBtn.onclick = function() {
+          M.hide(themeId);
+          if (isLast) {
+            showFinalMessage();
+          } else {
+            startTunnel(themeId);
+          }
+        };
+        btnContainer.appendChild(nextBtn);
+      });
+    }
+  }
+
+  // Make functions available externally
+  window.Suzana.onPhotoFullyRevealed = onPhotoFullyRevealed;
+  window.Suzana.onPostPhotoResponse = onPostPhotoResponse;
+  window.Suzana.setupPhotoReveal = setupPhotoReveal;
+  window.Suzana.initAllSections = initAllSections;
+  window.Suzana.STATE = STATE;
+})();
