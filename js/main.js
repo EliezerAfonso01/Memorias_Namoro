@@ -102,7 +102,7 @@ window.Suzana = window.Suzana || {};
     revealArea.classList.add('active');
 
     var progress = 0;
-    var totalDistance = 600; // pixels of drag/swipe to fully reveal
+    var totalDistance = 300; // pixels of drag/swipe to fully reveal
 
     photo.style.opacity = 0;
     photo.style.filter = 'blur(12px)';
@@ -116,6 +116,8 @@ window.Suzana = window.Suzana || {};
       photo.style.filter = 'blur(' + blur + 'px)';
 
       if (t >= 1 && !photo.classList.contains('revealed')) {
+        photo.style.opacity = '';
+        photo.style.filter = '';
         photo.classList.add('revealed');
         cleanup();
         onPhotoFullyRevealed(themeId);
