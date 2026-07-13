@@ -402,6 +402,3 @@ body {
 body.camera-active {
   overflow: hidden;
 }
-.wrapper.scroll-locked {
-  overflow-y: hidden;
-}

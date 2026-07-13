@@ -279,8 +279,9 @@ window.Suzana = window.Suzana || {};
   var cameraOverlay = document.getElementById('camera-overlay');
 
   function showCamera(themeId) {
-    lockScroll();
     if (!cameraOverlay) return;
+    lockScroll();
+    document.body.classList.add('camera-active');
     cameraOverlay.classList.add('active');
     cameraOverlay.classList.remove('dissolve');
 
@@ -293,6 +294,7 @@ window.Suzana = window.Suzana || {};
         // Start photo reveal
         setTimeout(function() {
           cameraOverlay.classList.remove('active');
+          document.body.classList.remove('camera-active');
           unlockScroll();
           STATE.currentStage = 4;
           setupPhotoReveal(themeId);
@@ -305,8 +307,8 @@ window.Suzana = window.Suzana || {};
   var tunnelOverlay = document.getElementById('tunnel-overlay');
 
   function startTunnel(fromThemeId) {
-    lockScroll();
     if (!tunnelOverlay) return;
+    lockScroll();
     tunnelOverlay.classList.add('expand');
 
     setTimeout(function() {
@@ -333,8 +335,8 @@ window.Suzana = window.Suzana || {};
   }
 
   function startTunnelToFinal() {
-    lockScroll();
     if (!tunnelOverlay) return;
+    lockScroll();
     tunnelOverlay.classList.add('expand');
 
     setTimeout(function() {
