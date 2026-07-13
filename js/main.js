@@ -90,7 +90,7 @@ window.Suzana = window.Suzana || {};
     }
   }
 
-  // ---- Photo reveal via scroll ----
+  // ---- Photo reveal via drag/swipe ----
   function setupPhotoReveal(themeId) {
     var section = document.getElementById('section-' + themeId);
     if (!section) return;
@@ -99,35 +99,66 @@ window.Suzana = window.Suzana || {};
     var revealArea = section.querySelector('.reveal-area');
     if (!photo || !revealArea) return;
 
-    // Make reveal area visible
     revealArea.classList.add('active');
 
-    function onScroll() {
-      var progress = S.getSectionProgress(section);
-      if (STATE.currentStage === 4) { // Only during revelation stage
-        var opacity = Math.min(progress / 0.8, 1);
-        var blur = 12 * (1 - Math.min(progress / 0.8, 1));
-        photo.style.opacity = opacity;
-        photo.style.filter = 'blur(' + blur + 'px)';
+    var progress = 0;
+    var totalDistance = 600; // pixels of drag/swipe to fully reveal
 
-        if (progress >= 0.8 && !photo.classList.contains('revealed')) {
-          photo.classList.add('revealed');
-          onPhotoFullyRevealed(themeId);
-        }
+    photo.style.opacity = 0;
+    photo.style.filter = 'blur(12px)';
+
+    function updateReveal() {
+      if (STATE.currentStage !== 4) return;
+      var t = Math.min(progress / totalDistance, 1);
+      var opacity = t;
+      var blur = 12 * (1 - t);
+      photo.style.opacity = opacity;
+      photo.style.filter = 'blur(' + blur + 'px)';
+
+      if (t >= 1 && !photo.classList.contains('revealed')) {
+        photo.classList.add('revealed');
+        cleanup();
+        onPhotoFullyRevealed(themeId);
       }
     }
 
-    if (window.Suzana._revealScrollHandler) {
-      S.getWrapper().removeEventListener('scroll', window.Suzana._revealScrollHandler);
+    function onWheel(e) {
+      if (STATE.currentStage !== 4) return;
+      e.preventDefault();
+      progress += Math.abs(e.deltaY);
+      updateReveal();
     }
-    window.Suzana._revealScrollHandler = onScroll;
-    S.getWrapper().addEventListener('scroll', onScroll);
+
+    var touchStartY = 0;
+    function onTouchStart(e) {
+      if (STATE.currentStage !== 4) return;
+      touchStartY = e.touches[0].clientY;
+    }
+    function onTouchMove(e) {
+      if (STATE.currentStage !== 4) return;
+      e.preventDefault();
+      var dy = Math.abs(touchStartY - e.touches[0].clientY);
+      progress += dy;
+      touchStartY = e.touches[0].clientY;
+      updateReveal();
+    }
+
+    function cleanup() {
+      revealArea.removeEventListener('wheel', onWheel, { passive: false });
+      revealArea.removeEventListener('touchstart', onTouchStart);
+      revealArea.removeEventListener('touchmove', onTouchMove);
+    }
+
+    revealArea.addEventListener('wheel', onWheel, { passive: false });
+    revealArea.addEventListener('touchstart', onTouchStart, { passive: true });
+    revealArea.addEventListener('touchmove', onTouchMove, { passive: false });
+
+    window.Suzana._revealCleanup = cleanup;
   }
 
   function onPhotoFullyRevealed(themeId) {
     if (STATE.currentStage !== 4) return;
     STATE.currentStage = 5;
-    lockScroll();
 
     var theme = getCurrentTheme();
     M.show(themeId, [theme.likedQuestion], 'center', function(btnContainer) {
@@ -298,7 +329,6 @@ window.Suzana = window.Suzana || {};
         setTimeout(function() {
           cameraOverlay.classList.remove('active');
           document.body.classList.remove('camera-active');
-          unlockScroll();
           STATE.currentStage = 4;
           setupPhotoReveal(themeId);
         }, 500);

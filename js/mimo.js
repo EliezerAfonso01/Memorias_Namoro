@@ -1,7 +1,7 @@
 window.Suzana = window.Suzana || {};
 
 window.Suzana.Mimo = (function() {
-  var TYPING_SPEED = 40; // ms per char
+  var TYPING_SPEED = 60; // ms per char
   var activeTyping = null;
   var typewriterCallId = 0;
 
