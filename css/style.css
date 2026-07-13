@@ -425,6 +425,7 @@ body {
   gap: 1rem;
   width: 90%;
   max-width: 420px;
+  cursor: pointer;
 }
 
 .photo-modal-frame {

@@ -96,6 +96,7 @@ window.Suzana = window.Suzana || {};
   var photoModalImg = document.getElementById('photo-modal-img');
   var photoModalScanline = document.getElementById('photo-modal-scanline');
   var photoModalHint = document.getElementById('photo-modal-hint');
+  var photoRevealDone = false;
   var scanAnimationId = null;
 
   function showPhotoModal(themeId) {
@@ -105,6 +106,7 @@ window.Suzana = window.Suzana || {};
     photoModalImg.src = theme.image;
     photoModalImg.style.clipPath = 'inset(100% 0 0 0)';
     photoModalHint.classList.remove('visible');
+    photoRevealDone = false;
     photoModal.classList.add('active');
 
     setTimeout(function() {
@@ -119,7 +121,7 @@ window.Suzana = window.Suzana || {};
     if (!frame) return;
 
     var height = frame.clientHeight;
-    var duration = 600; // ms per pass
+    var duration = 600;
     var startTime = null;
     var scanline = photoModalScanline;
     var img = photoModalImg;
@@ -134,7 +136,6 @@ window.Suzana = window.Suzana || {};
       var scanY = t * height;
       scanline.style.top = scanY + 'px';
 
-      // Reveal portion: each pass reveals 1/totalPasses of the image
       var revealFraction = (pass + t) / totalPasses;
       var hiddenTop = (1 - revealFraction) * 100;
       img.style.clipPath = 'inset(' + hiddenTop + '% 0 0 0)';
@@ -147,8 +148,8 @@ window.Suzana = window.Suzana || {};
             runScanAnimation(nextPass, totalPasses);
           }, 200);
         } else {
-          // All passes done
           img.style.clipPath = 'inset(0 0 0 0)';
+          photoRevealDone = true;
           photoModalHint.classList.add('visible');
         }
         return;
@@ -170,18 +171,15 @@ window.Suzana = window.Suzana || {};
     if (photoModalScanline) photoModalScanline.style.display = 'none';
   }
 
-  photoModalImg.addEventListener('click', function() {
-    if (STATE.currentStage === 4 && photoModalImg.style.clipPath === 'inset(0 0 0 0)') {
+  function onPhotoModalClick() {
+    if (STATE.currentStage === 4 && photoRevealDone) {
       hidePhotoModal();
       onPhotoFullyRevealed(getThemeId(STATE.currentTheme));
     }
-  });
+  }
 
-  photoModal.addEventListener('click', function(e) {
-    if (e.target === photoModal && STATE.currentStage === 4 && photoModalImg.style.clipPath === 'inset(0 0 0 0)') {
-      hidePhotoModal();
-      onPhotoFullyRevealed(getThemeId(STATE.currentTheme));
-    }
+  photoModal.addEventListener('click', function() {
+    onPhotoModalClick();
   });
 
   function onPhotoFullyRevealed(themeId) {
