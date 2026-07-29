@@ -2,16 +2,30 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#f5a623">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Para a Suzana</title>
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
+
+  <!-- Camada de partículas ambiente (atrás do conteúdo, à frente do fundo) -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Grão de filme subtil por cima de tudo -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Progresso da viagem -->
+  <nav class="progress-nav" id="progress-nav" aria-hidden="true"></nav>
+
   <div class="wrapper" id="wrapper">
-    <!-- Sections injected by JS or hardcoded? We hardcode structure, JS populates content -->
     <section class="theme-section" data-theme="mel" id="section-mel">
       <div class="section-bg"></div>
+      <div class="section-glow"></div>
+      <div class="section-vignette"></div>
       <div class="section-content">
         <div class="mimo-container" id="mimo-mel">
           <span class="mimo-emoji">🐝</span>
@@ -28,6 +42,8 @@
 
     <section class="theme-section" data-theme="floresta" id="section-floresta">
       <div class="section-bg"></div>
+      <div class="section-glow"></div>
+      <div class="section-vignette"></div>
       <div class="section-content">
         <div class="mimo-container" id="mimo-floresta">
           <span class="mimo-emoji">🌿</span>
@@ -44,6 +60,8 @@
 
     <section class="theme-section" data-theme="camomila" id="section-camomila">
       <div class="section-bg"></div>
+      <div class="section-glow"></div>
+      <div class="section-vignette"></div>
       <div class="section-content">
         <div class="mimo-container" id="mimo-camomila">
           <span class="mimo-emoji">🌼</span>
@@ -60,6 +78,8 @@
 
     <section class="theme-section" data-theme="algodao" id="section-algodao">
       <div class="section-bg"></div>
+      <div class="section-glow"></div>
+      <div class="section-vignette"></div>
       <div class="section-content">
         <div class="mimo-container" id="mimo-algodao">
           <span class="mimo-emoji">☁️</span>
@@ -76,6 +96,8 @@
 
     <section class="theme-section" data-theme="fotografia" id="section-fotografia">
       <div class="section-bg"></div>
+      <div class="section-glow"></div>
+      <div class="section-vignette"></div>
       <div class="section-content">
         <div class="mimo-container" id="mimo-fotografia">
           <span class="mimo-emoji">📷</span>
@@ -90,41 +112,121 @@
       </div>
     </section>
 
-    <!-- Final message screen (after last theme) -->
+    <!-- Ecrã final -->
     <section class="final-section" id="final-section">
       <div class="final-bg"></div>
+      <div class="section-vignette"></div>
       <div class="final-content">
         <h1 class="final-title"></h1>
         <p class="final-message"></p>
         <span class="final-heart">💛</span>
+        <button class="mimo-btn yes final-continue" id="final-continue">Continuar ▸</button>
+      </div>
+      <div class="scroll-hint" id="final-scroll-hint">▾</div>
+    </section>
+    <!-- Música (YouTube com tradução) -->
+    <section class="extra-section music-section" id="music-section">
+      <div class="final-bg"></div>
+      <div class="section-vignette"></div>
+      <div class="extra-content">
+        <p class="music-kicker" id="music-kicker"></p>
+        <div class="yt-frame">
+          <div id="yt-player"></div>
+          <p class="media-warning hidden" id="yt-warning"></p>
+        </div>
+        <div class="music-after" id="music-after">
+          <p class="music-question" id="music-question"></p>
+          <button class="mimo-btn yes" id="music-continue"></button>
+        </div>
+        <button class="skip-btn hidden" id="music-skip">Já ouvi ▸</button>
+      </div>
+    </section>
+
+    <!-- Pedido (vídeo + pergunta) -->
+    <section class="extra-section proposal-section" id="proposal-section">
+      <div class="final-bg"></div>
+      <div class="section-vignette"></div>
+      <div class="extra-content">
+        <div class="video-frame" id="video-frame">
+          <video id="proposal-video" playsinline preload="metadata"></video>
+          <button class="video-play" id="proposal-play" aria-label="Reproduzir">▶</button>
+          <p class="media-warning hidden" id="video-warning"></p>
+        </div>
+        <button class="skip-btn hidden" id="proposal-skip">Continuar ▸</button>
+
+        <div class="proposal-ask" id="proposal-ask">
+          <h2 class="ask-title" id="ask-title"></h2>
+          <div class="ask-buttons">
+            <button class="ask-yes" id="ask-yes"></button>
+            <button class="ask-no" id="ask-no"></button>
+          </div>
+          <p class="ask-tease" id="ask-tease"></p>
+        </div>
+
+        <div class="proposal-yes" id="proposal-yes">
+          <span class="yes-ring">💍</span>
+          <h2 class="yes-title" id="yes-title"></h2>
+          <p class="yes-message" id="yes-message"></p>
+        </div>
       </div>
     </section>
   </div>
 
-  <!-- Camera overlay (hidden by default) -->
+  <!-- Câmara do Mimo (viewfinder) -->
   <div class="camera-overlay" id="camera-overlay">
-    <div class="camera-lens"></div>
+    <div class="viewfinder">
+      <div class="vf-grid"></div>
+      <div class="vf-corner tl"></div>
+      <div class="vf-corner tr"></div>
+      <div class="vf-corner bl"></div>
+      <div class="vf-corner br"></div>
+      <div class="vf-hud vf-hud-top">
+        <span class="rec-dot"></span><span>MIMO&nbsp;CAM</span>
+      </div>
+      <div class="focus-box" id="focus-box"></div>
+      <div class="vf-hud vf-hud-bottom" id="vf-status">A focar…</div>
+    </div>
     <div class="camera-flash"></div>
   </div>
 
-  <!-- Photo modal (hidden by default) -->
+  <!-- Revelação da foto (estilo polaroid) -->
   <div class="photo-modal" id="photo-modal">
     <div class="photo-modal-bg"></div>
     <div class="photo-modal-inner">
-      <div class="photo-modal-frame">
-        <img class="photo-modal-img" id="photo-modal-img" src="" alt="" />
-        <div class="photo-modal-scanline" id="photo-modal-scanline"></div>
+      <div class="polaroid" id="polaroid">
+        <div class="photo-modal-frame">
+          <img class="photo-modal-img" id="photo-modal-img" src="" alt="" />
+          <div class="photo-modal-scanline" id="photo-modal-scanline"></div>
+          <div class="photo-sweep" id="photo-sweep"></div>
+        </div>
+        <div class="polaroid-caption" id="polaroid-caption"></div>
       </div>
       <p class="photo-modal-hint" id="photo-modal-hint">Toca para continuar</p>
     </div>
   </div>
 
-  <!-- Tunnel overlay (hidden by default) -->
-  <div class="tunnel-overlay" id="tunnel-overlay"></div>
+  <!-- Túnel de transição (canvas) -->
+  <canvas class="tunnel-canvas" id="tunnel-canvas"></canvas>
+
+  <!-- Intro: noite + estrelas + typewriter -->
+  <div class="intro-overlay" id="intro-overlay">
+    <canvas id="stars-canvas"></canvas>
+    <div class="intro-text-area" id="intro-scroll">
+      <div class="intro-first-lines">
+        <p class="intro-line" id="intro-line1">Algumas histórias não se contam...</p>
+        <p class="intro-line" id="intro-line2">vivem-se.</p>
+      </div>
+      <div class="intro-full-text" id="intro-full-text"></div>
+    </div>
+    <button class="intro-btn" id="intro-btn">Começar a nossa viagem ✨</button>
+    <div class="intro-sunrise" id="intro-sunrise"></div>
+  </div>
 
   <script src="js/themes.js"></script>
+  <script src="js/fx.js"></script>
   <script src="js/scroll.js"></script>
   <script src="js/mimo.js"></script>
+  <script src="js/intro.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
